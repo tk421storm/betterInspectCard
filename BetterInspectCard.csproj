@@ -1,85 +1,64 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project>
+  <!-- RimWorld 1.5, 1.6 (.NET Framework 4.8). RimWorld 1.7 onwards uses BetterInspectCard.1.7.csproj.
+       Build with: dotnet build BetterInspectCard.csproj -c 1.6  (output goes to <configuration>\Assemblies\)
+       The game assemblies come from the Krafs.Rimworld.Ref NuGet package, so this builds whatever version
+       the game install is on; override the package version with -p:RimWorldRefVersion=... -->
+  <!-- The SDK is imported explicitly so the intermediate folder can be set first: the 1.7 project shares this
+       folder and uses obj\net10\ -->
   <PropertyGroup>
-    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
-    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{AA97B4F1-5734-4A98-9ADA-0AB7D95C0B87}</ProjectGuid>
-    <OutputType>Library</OutputType>
-    <AppDesignerFolder>Properties</AppDesignerFolder>
-    <RootNamespace>BetterInspectCard</RootNamespace>
+    <BaseIntermediateOutputPath>obj\net48\</BaseIntermediateOutputPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <Configurations>1.5;1.6</Configurations>
+    <Platforms>AnyCPU</Platforms>
     <AssemblyName>BetterInspectCard</AssemblyName>
-    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-    <FileAlignment>512</FileAlignment>
-    <Deterministic>true</Deterministic>
-    <TargetFrameworkProfile>
-    </TargetFrameworkProfile>
-  </PropertyGroup>
-  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == '1.5|AnyCPU' ">
-    <DebugSymbols>true</DebugSymbols>
-    <DebugType>portable</DebugType>
-    <Optimize>true</Optimize>
-    <OutputPath>1.5\Assemblies\</OutputPath>
-    <DefineConstants>
-    </DefineConstants>
-    <ErrorReport>prompt</ErrorReport>
-    <WarningLevel>4</WarningLevel>
-    <Prefer32Bit>false</Prefer32Bit>
-  </PropertyGroup>
-  <PropertyGroup>
-    <StartupObject />
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == '1.6|AnyCPU'">
-    <DebugSymbols>true</DebugSymbols>
-    <OutputPath>1.6\Assemblies\</OutputPath>
-    <Optimize>true</Optimize>
-    <DebugType>portable</DebugType>
-    <PlatformTarget>AnyCPU</PlatformTarget>
+    <RootNamespace>BetterInspectCard</RootNamespace>
     <LangVersion>7.3</LangVersion>
-    <ErrorReport>prompt</ErrorReport>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <!-- Keep the output to just the mod DLL and its pdb -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <OutputPath>$(Configuration)\Assemblies\</OutputPath>
+    <!-- Stop the SDK adding "1_6" etc. as a define from the configuration name; v1_x is set below -->
+    <DisableImplicitConfigurationDefines>true</DisableImplicitConfigurationDefines>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>portable</DebugType>
+    <Optimize>true</Optimize>
+    <HarmonyDir>..\..\..\..\workshop\content\294100\2009463077\$(Configuration)\Assemblies\</HarmonyDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == '1.5'">
+    <DefineConstants>v1_5</DefineConstants>
+    <RimWorldRefVersion Condition="'$(RimWorldRefVersion)' == ''">1.5.4409</RimWorldRefVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == '1.6'">
     <DefineConstants>v1_6</DefineConstants>
+    <RimWorldRefVersion Condition="'$(RimWorldRefVersion)' == ''">1.6.4871</RimWorldRefVersion>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="Source\BetterInspectCard.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="1.5\Languages\English\Keyed\Keys.xml" />
-    <Content Include="1.6\Languages\English\Keyed\Keys.xml" />
-    <Content Include="About\About.xml" />
+    <None Include="About\About.xml" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="1.5\Assemblies\" />
-    <Folder Include="1.5\Defs\" />
-    <Folder Include="1.5\Patches\" />
-    <Folder Include="1.6\Assemblies\" />
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="$(RimWorldRefVersion)" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony">
-      <HintPath>..\..\..\..\workshop\content\294100\2009463077\1.5\Assemblies\0Harmony.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>..\..\RimWorldWin64_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(HarmonyDir)0Harmony.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="BetterInfoCard">
       <HintPath>..\..\..\..\workshop\content\294100\2890920739\1.6\Assemblies\BetterInfoCard.dll</HintPath>
       <Private>False</Private>
     </Reference>
-    <Reference Include="System" />
-    <Reference Include="UnityEngine">
-      <HintPath>..\..\RimWorldWin64_Data\Managed\UnityEngine.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>..\..\RimWorldWin64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
   </ItemGroup>
-  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
-  <PropertyGroup>
-    <PostBuildEvent>
-    </PostBuildEvent>
-  </PropertyGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
 </Project>
